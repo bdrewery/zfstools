@@ -41,7 +41,7 @@ describe "Zfstools", "#group_snapshots_into_datasets" do
       'tank/d/1' => Zfs::Dataset.new('tank/d/1'),
     }
     dataset_snapshots = group_snapshots_into_datasets(snapshots.values.flatten, datasets.values)
-    dataset_snapshots.should eq({
+    expect(dataset_snapshots).to eq({
       datasets['tank'] => snapshots['tank'],
       datasets['tank/a'] => snapshots['tank/a'],
       datasets['tank/a/1'] => snapshots['tank/a/1'],
@@ -68,8 +68,8 @@ describe "Zfstools", "#find_recursive_datasets" do
       'excluded' => [],
     }
     recursive_datasets = find_recursive_datasets(datasets)
-    recursive_datasets['recursive'].should eq([Zfs::Dataset.new("tank")])
-    recursive_datasets['single'].should eq([])
+    expect(recursive_datasets['recursive']).to eq([Zfs::Dataset.new("tank")])
+    expect(recursive_datasets['single']).to eq([])
   end
 
   it "considers all multiple parent datasets as recursive" do
@@ -90,12 +90,12 @@ describe "Zfstools", "#find_recursive_datasets" do
       'excluded' => [],
     }
     recursive_datasets = find_recursive_datasets(datasets)
-    recursive_datasets['recursive'].should eq([
+    expect(recursive_datasets['recursive']).to eq([
       Zfs::Dataset.new("tank"),
       Zfs::Dataset.new("rpool"),
       Zfs::Dataset.new("zpool"),
     ])
-    recursive_datasets['single'].should eq([])
+    expect(recursive_datasets['single']).to eq([])
   end
 
   it "considers all excluded as empty" do
@@ -111,8 +111,8 @@ describe "Zfstools", "#find_recursive_datasets" do
       'excluded' => datasets,
     }
     recursive_datasets = find_recursive_datasets(included_excluded_datasets)
-    recursive_datasets['recursive'].should eq([])
-    recursive_datasets['single'].should eq([])
+    expect(recursive_datasets['recursive']).to eq([])
+    expect(recursive_datasets['single']).to eq([])
   end
 
   it "considers first level excluded" do
@@ -128,10 +128,10 @@ describe "Zfstools", "#find_recursive_datasets" do
       ]
     }
     recursive_datasets = find_recursive_datasets(included_excluded_datasets)
-    recursive_datasets['recursive'].should eq([
+    expect(recursive_datasets['recursive']).to eq([
       Zfs::Dataset.new("tank"),
     ])
-    recursive_datasets['single'].should eq([])
+    expect(recursive_datasets['single']).to eq([])
   end
 
   it "considers second level excluded" do
@@ -146,10 +146,10 @@ describe "Zfstools", "#find_recursive_datasets" do
       ]
     }
     recursive_datasets = find_recursive_datasets(included_excluded_datasets)
-    recursive_datasets['recursive'].should eq([
+    expect(recursive_datasets['recursive']).to eq([
       Zfs::Dataset.new("tank/a"),
     ])
-    recursive_datasets['single'].should eq([
+    expect(recursive_datasets['single']).to eq([
       Zfs::Dataset.new("tank"),
     ])
   end
@@ -170,11 +170,11 @@ describe "Zfstools", "#find_recursive_datasets" do
       ]
     }
     recursive_datasets = find_recursive_datasets(included_excluded_datasets)
-    recursive_datasets['recursive'].should eq([
+    expect(recursive_datasets['recursive']).to eq([
       Zfs::Dataset.new("tank/a"),
       Zfs::Dataset.new("tank/b"),
     ])
-    recursive_datasets['single'].should eq([
+    expect(recursive_datasets['single']).to eq([
       Zfs::Dataset.new("tank"),
     ])
   end
@@ -193,10 +193,10 @@ describe "Zfstools", "#find_recursive_datasets" do
       'excluded' => []
     }
     recursive_datasets = find_recursive_datasets(included_excluded_datasets)
-    recursive_datasets['recursive'].should eq([
+    expect(recursive_datasets['recursive']).to eq([
       Zfs::Dataset.new("tank").contains_db!("mysql"),
     ])
-    recursive_datasets['single'].should eq([])
+    expect(recursive_datasets['single']).to eq([])
   end
 
   it "considers child with mysql db in recursive with singles and exclusions" do
@@ -214,11 +214,11 @@ describe "Zfstools", "#find_recursive_datasets" do
       ]
     }
     recursive_datasets = find_recursive_datasets(included_excluded_datasets)
-    recursive_datasets['recursive'].should eq([
+    expect(recursive_datasets['recursive']).to eq([
       Zfs::Dataset.new("tank/a").contains_db!("mysql"),
       Zfs::Dataset.new("tank/b/1"),
     ])
-    recursive_datasets['single'].should eq([
+    expect(recursive_datasets['single']).to eq([
       Zfs::Dataset.new("tank"),
       Zfs::Dataset.new("tank/b"),
     ])
@@ -239,11 +239,11 @@ describe "Zfstools", "#find_recursive_datasets" do
       ]
     }
     recursive_datasets = find_recursive_datasets(included_excluded_datasets)
-    recursive_datasets['recursive'].should eq([
+    expect(recursive_datasets['recursive']).to eq([
       Zfs::Dataset.new("tank/a"),
       Zfs::Dataset.new("tank/b/1").contains_db!("mysql"),
     ])
-    recursive_datasets['single'].should eq([
+    expect(recursive_datasets['single']).to eq([
       Zfs::Dataset.new("tank"),
       Zfs::Dataset.new("tank/b"),
     ])
