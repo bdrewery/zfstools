@@ -1,0 +1,37 @@
+#!/bin/sh
+# Fake zfs for the characterization specs: logs the call, never touches a real system.
+
+# Append one record: basename, then each argument, joined by US (\037), ended by RS (\036).
+us=$(printf '\037')
+rec=${0##*/}
+for arg in "$@"; do
+	rec=${rec}${us}${arg}
+done
+printf '%s\036' "${rec}" >>"${ZFSTOOLS_TEST_LOG:?}"
+
+fixtures=${ZFSTOOLS_TEST_FIXTURES:?}
+cmd=${1-}
+case "${cmd}" in
+list)
+	type=
+	while [ "$#" -gt 0 ]; do
+		if [ "$1" = -t ]; then
+			type=${2-}
+		fi
+		shift
+	done
+	case "${type}" in
+	filesystem,volume) cat "${fixtures}/datasets" ;;
+	snapshot) cat "${fixtures}/snapshots" ;;
+	esac
+	;;
+get)
+	for name in "$@"; do :; done
+	if [ -f "${fixtures}/used" ]; then
+		NAME=${name} awk -F '\t' '$1 == ENVIRON["NAME"] { print $2; found = 1; exit } END { if (!found) print 0 }' "${fixtures}/used"
+	else
+		echo 0
+	fi
+	;;
+esac
+exit 0

@@ -1,0 +1,16 @@
+#!/bin/sh
+# Fake getconf for the characterization specs: logs the call, never touches a real system.
+
+# Append one record: basename, then each argument, joined by US (\037), ended by RS (\036).
+us=$(printf '\037')
+rec=${0##*/}
+for arg in "$@"; do
+	rec=${rec}${us}${arg}
+done
+printf '%s\036' "${rec}" >>"${ZFSTOOLS_TEST_LOG:?}"
+
+if [ -f "${ZFSTOOLS_TEST_FIXTURES:?}/arg_max" ]; then
+	cat "${ZFSTOOLS_TEST_FIXTURES}/arg_max"
+else
+	echo 262144
+fi
