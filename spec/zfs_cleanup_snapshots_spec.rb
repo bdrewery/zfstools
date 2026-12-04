@@ -1,6 +1,6 @@
-# Characterization tests: they pin what bin/zfs-cleanup-snapshots does today.
-# The script currently needs two or more positional arguments to clean up
-# (usage if ARGV.length < 2); the examples below pass two for that reason.
+# Characterization tests: they pin what bin/zfs-cleanup-snapshots does, as in
+# v0.3.6: it takes options only and cleans up with no positional arguments;
+# any positional argument prints usage (usage if ARGV.length > 0).
 describe "bin/zfs-cleanup-snapshots" do
   let(:datasets) { ["tank\tfilesystem"] }
   # Newest first, as `zfs list -S name` prints them; all unused.
@@ -32,8 +32,36 @@ describe "bin/zfs-cleanup-snapshots" do
     expect(result.calls).to eq([])
   end
 
-  it "destroys the zero-sized snapshots but the newest, rechecking sizes after each destroy" do
+  it "prints usage, exits 0 and does nothing with two positional arguments" do
     result = run_ok("x", "y")
+    expect(result.stdout).to start_with("Usage: bin/zfs-cleanup-snapshots [-dnv]\n")
+    expect(result.calls).to eq([])
+  end
+
+  context "with several datasets and a snapshot that has data" do
+    let(:datasets) { ["tank\tfilesystem", "tank/x\tfilesystem"] }
+    let(:snapshots) do
+      %w[tank@c tank@b tank@zfs-auto-snap_hourly-1 tank@a tank/x@e tank/x@d].map { |n| "#{n}\t0" }
+    end
+
+    it "cleans up with no arguments, keeping the newest zero-sized snapshot of each dataset" do
+      result = run_ok(fixtures: fixtures.merge(used: { "tank@a" => 4096 }))
+      expect(result.stdout).to eq("")
+      expect(result.calls).to eq([
+        snapshot_query,
+        dataset_query,
+        %w[zfs destroy -d tank@b],
+        %w[zfs get -Hp -o value used tank@a],
+        # destroyed despite 4096: is_zero? ignores the rechecked size (pinned defect)
+        %w[zfs destroy -d tank@a],
+        %w[zfs get -Hp -o value used tank/x@d],
+        %w[zfs destroy -d tank/x@d],
+      ])
+    end
+  end
+
+  it "destroys the zero-sized snapshots but the newest, rechecking sizes after each destroy" do
+    result = run_ok
     expect(result.stdout).to eq("")
     expect(result.calls).to eq([
       snapshot_query,
@@ -46,12 +74,12 @@ describe "bin/zfs-cleanup-snapshots" do
 
   it "keeps snapshots of the script's own prefix and those with data" do
     lines = ["tank@zfs-auto-snap_hourly-2025-12-04-04h00\t0", "tank@c\t0", "tank@b\t5", "tank@a\t0"]
-    result = run_ok("x", "y", fixtures: fixtures.merge(snapshots: lines))
+    result = run_ok(fixtures: fixtures.merge(snapshots: lines))
     expect(destroys(result)).to eq([%w[zfs destroy -d tank@a]])
   end
 
   it "with -n asks sizes but destroys nothing" do
-    result = run_ok("-n", "x", "y")
+    result = run_ok("-n")
     expect(destroys(result)).to eq([])
     expect(result.calls).to eq([
       snapshot_query,
@@ -61,12 +89,12 @@ describe "bin/zfs-cleanup-snapshots" do
   end
 
   it "with -P limits both queries to the pool" do
-    result = run_ok("-P", "tank", "x", "y")
+    result = run_ok("-P", "tank")
     expect(result.calls.first(2)).to eq([snapshot_query + %w[tank], dataset_query + %w[-r tank]])
   end
 
   it "with -v reports each destroy before running it" do
-    result = run_ok("-v", "x", "y")
+    result = run_ok("-v")
     expect(result.stdout).to eq(
       "Destroying zero-sized snapshot: tank@b\n" \
       "Destroying zero-sized snapshot: tank@a\n"
@@ -74,7 +102,7 @@ describe "bin/zfs-cleanup-snapshots" do
   end
 
   it "with -d echoes every command it runs" do
-    result = run_ok("-d", "x", "y")
+    result = run_ok("-d")
     expect(result.stdout).to eq(
       "zfs list -r -H -t snapshot -o name,used -S name\n" \
       "zfs list -H -t filesystem,volume -o name,type -s name\n" \
@@ -84,10 +112,10 @@ describe "bin/zfs-cleanup-snapshots" do
     )
   end
 
-  # @@stale_snapshot_size is shared by all threads, so which `zfs get` calls
-  # happen varies run to run; only the destroys are stable.
+  # Only the destroys are compared: @@stale_snapshot_size is shared by all
+  # threads, so the `zfs get` calls would vary run to run if datasets were added.
   it "with -p destroys the same snapshots" do
-    result = run_ok("-p", "x", "y")
+    result = run_ok("-p")
     expect(destroys(result)).to match_array([%w[zfs destroy -d tank@b], %w[zfs destroy -d tank@a]])
   end
 end
