@@ -17,48 +17,53 @@ opts = GetoptLong.new(
   [ "--snapshot-prefix",                 "-s",           GetoptLong::REQUIRED_ARGUMENT ]
 )
 
+# Print the usage, on stderr for a non-zero status, and exit with status.
+def usage(status = 0)
+  out = status.zero? ? $stdout : $stderr
+  out.puts <<-EOF
+Usage: #{$0} [-dknpuv] <INTERVAL> <KEEP>
+  EOF
+  format = "    %-15s %s"
+  out.puts format % ["-d", "Show debug output."]
+  out.puts format % ["-k", "Keep zero-sized snapshots."]
+  out.puts format % ["-n", "Do a dry-run. Nothing is committed. Only show what would be done."]
+  out.puts format % ["-p", "Create snapshots in parallel."]
+  out.puts format % ["-P pool", "Act only on the specified pool."]
+  out.puts format % ["-u", "Use UTC for snapshots."]
+  out.puts format % ["-s", "Specfic snapshot prefix"]
+  out.puts format % ["-v", "Show what is being done."]
+  out.puts format % ["INTERVAL", "The interval to snapshot."]
+  out.puts format % ["KEEP", "How many snapshots to keep."]
+  exit status
+end
+
 $use_utc = false
 $dry_run = false
 should_destroy_zero_sized_snapshots = true
 pool = nil
-opts.each do |opt, arg|
-  case opt
-  when '--utc'
-    $use_utc = true
-  when '--keep-zero-sized-snapshots'
-    should_destroy_zero_sized_snapshots = false
-  when '--parallel-snapshots'
-    $use_threads = true
-  when '--pool'
-    pool = arg
-  when '--dry-run'
-    $dry_run = true
-  when '--verbose'
-    $verbose = true
-  when '--debug'
-    $debug = true
-  when '--snapshot-prefix'
-    $snapshot_prefix = arg
+begin
+  opts.each do |opt, arg|
+    case opt
+    when '--utc'
+      $use_utc = true
+    when '--keep-zero-sized-snapshots'
+      should_destroy_zero_sized_snapshots = false
+    when '--parallel-snapshots'
+      $use_threads = true
+    when '--pool'
+      pool = arg
+    when '--dry-run'
+      $dry_run = true
+    when '--verbose'
+      $verbose = true
+    when '--debug'
+      $debug = true
+    when '--snapshot-prefix'
+      $snapshot_prefix = arg
+    end
   end
-end
-
-
-def usage
-  puts <<-EOF
-Usage: #{$0} [-dknpuv] <INTERVAL> <KEEP>
-  EOF
-  format = "    %-15s %s"
-  puts format % ["-d", "Show debug output."]
-  puts format % ["-k", "Keep zero-sized snapshots."]
-  puts format % ["-n", "Do a dry-run. Nothing is committed. Only show what would be done."]
-  puts format % ["-p", "Create snapshots in parallel."]
-  puts format % ["-P pool", "Act only on the specified pool."]
-  puts format % ["-u", "Use UTC for snapshots."]
-  puts format % ["-s", "Specfic snapshot prefix"]
-  puts format % ["-v", "Show what is being done."]
-  puts format % ["INTERVAL", "The interval to snapshot."]
-  puts format % ["KEEP", "How many snapshots to keep."]
-  exit
+rescue GetoptLong::Error
+  usage(1)
 end
 
 usage if ARGV.length < 2

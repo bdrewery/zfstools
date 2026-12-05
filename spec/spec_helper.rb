@@ -1,21 +1,12 @@
 $LOAD_PATH.unshift(File.join(File.dirname(__FILE__), '..', 'lib'))
 $LOAD_PATH.unshift(File.dirname(__FILE__))
 
-require 'simplecov'
-
-module SimpleCov::Configuration
-  def clean_filters
-    @filters = []
+if ENV["COVERAGE"]
+  require 'simplecov'
+  SimpleCov.start do
+    skip "/spec/"
+    skip "/vendor/"
   end
-end
-
-SimpleCov.configure do
-  clean_filters
-  load_adapter 'test_frameworks'
-end
-
-ENV["COVERAGE"] && SimpleCov.start do
-  add_filter "/.rvm/"
 end
 
 require 'rspec'
@@ -26,5 +17,5 @@ require 'zfstools'
 Dir["#{File.dirname(__FILE__)}/support/**/*.rb"].each {|f| require f}
 
 RSpec.configure do |config|
-
+  config.include ScriptRunner
 end
