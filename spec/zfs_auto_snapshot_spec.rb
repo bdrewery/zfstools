@@ -251,14 +251,13 @@ describe "bin/zfs-auto-snapshot" do
         ])
       end
 
-      it "destroys a snapshot whose size the recheck reports as non-zero" do
-        # defect: Snapshot#is_zero? returns the size as an Integer, always truthy
+      it "keeps a snapshot whose size the recheck reports as non-zero, then expires beyond KEEP" do
         used = { snap("tank", 2)[1] => 4096 }
         result = run_ok("hourly", "2", fixtures: { datasets: datasets, snapshots: lines, used: used })
         expect(result.calls.drop(4)).to eq([
           ["zfs", "destroy", "-d", snap("tank", 3)[1]],
           ["zfs", "get", "-Hp", "-o", "value", "used", snap("tank", 2)[1]],
-          ["zfs", "destroy", "-d", snap("tank", 2)[1]],
+          ["zfs", "destroy", "-d", snap("tank", 1)[1]],
         ])
       end
     end

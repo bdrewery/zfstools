@@ -1,5 +1,5 @@
-# Characterization tests: they pin what bin/zfs-cleanup-snapshots does, as in
-# v0.3.6: it takes options only and cleans up with no positional arguments;
+# Characterization tests: they pin what bin/zfs-cleanup-snapshots does. As in
+# v0.3.6, it takes options only and cleans up with no positional arguments;
 # any positional argument prints usage (usage if ARGV.length > 0).
 describe "bin/zfs-cleanup-snapshots" do
   let(:datasets) { ["tank\tfilesystem"] }
@@ -44,7 +44,7 @@ describe "bin/zfs-cleanup-snapshots" do
       %w[tank@c tank@b tank@zfs-auto-snap_hourly-1 tank@a tank/x@e tank/x@d].map { |n| "#{n}\t0" }
     end
 
-    it "cleans up with no arguments, keeping the newest zero-sized snapshot of each dataset" do
+    it "cleans up with no arguments, keeping the newest zero-sized snapshot of each dataset and any the recheck finds holding data" do
       result = run_ok(fixtures: fixtures.merge(used: { "tank@a" => 4096 }))
       expect(result.stdout).to eq("")
       expect(result.calls).to eq([
@@ -52,8 +52,6 @@ describe "bin/zfs-cleanup-snapshots" do
         dataset_query,
         %w[zfs destroy -d tank@b],
         %w[zfs get -Hp -o value used tank@a],
-        # destroyed despite 4096: is_zero? ignores the rechecked size (pinned defect)
-        %w[zfs destroy -d tank@a],
         %w[zfs get -Hp -o value used tank/x@d],
         %w[zfs destroy -d tank/x@d],
       ])

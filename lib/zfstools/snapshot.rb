@@ -24,7 +24,7 @@ module Zfs
       if @used != 0
         return false
       end
-      used
+      used == 0
     end
 
     ### List all snapshots
