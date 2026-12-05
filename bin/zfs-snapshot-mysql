@@ -12,6 +12,17 @@ opts = GetoptLong.new(
   [ "--debug",     "-d",           GetoptLong::NO_ARGUMENT ]
 )
 
+def usage
+  puts <<-EOF
+Usage: #{$0} [-dnv] DATASET
+  EOF
+  format = "    %-15s %s"
+  puts format % ["-d", "Show debug output."]
+  puts format % ["-n", "Do a dry-run. Nothing is committed. Only show what would be done."]
+  puts format % ["-v", "Show what is being done."]
+  exit
+end
+
 $dry_run = false
 opts.each do |opt, arg|
   case opt
@@ -22,18 +33,6 @@ opts.each do |opt, arg|
   when '--debug'
     $debug = true
   end
-end
-
-
-def usage
-  puts <<-EOF
-Usage: #{$0} [-dnv] DATASET
-  EOF
-  format = "    %-15s %s"
-  puts format % ["-d", "Show debug output."]
-  puts format % ["-n", "Do a dry-run. Nothing is committed. Only show what would be done."]
-  puts format % ["-v", "Show what is being done."]
-  exit
 end
 
 usage if ARGV.length < 1

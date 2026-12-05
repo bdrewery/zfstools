@@ -14,6 +14,19 @@ opts = GetoptLong.new(
   [ "--debug",                           "-d",           GetoptLong::NO_ARGUMENT ]
 )
 
+def usage
+  puts <<-EOF
+Usage: #{$0} [-dnv]
+  EOF
+  format = "    %-15s %s"
+  puts format % ["-d", "Show debug output."]
+  puts format % ["-n", "Do a dry-run. Nothing is committed. Only show what would be done."]
+  puts format % ["-p", "Create snapshots in parallel."]
+  puts format % ["-P pool", "Act only on the specified pool."]
+  puts format % ["-v", "Show what is being done."]
+  exit
+end
+
 $dry_run = false
 $use_threads = false
 pool = nil
@@ -30,20 +43,6 @@ opts.each do |opt, arg|
   when '--debug'
     $debug = true
   end
-end
-
-
-def usage
-  puts <<-EOF
-Usage: #{$0} [-dnv]
-  EOF
-  format = "    %-15s %s"
-  puts format % ["-d", "Show debug output."]
-  puts format % ["-n", "Do a dry-run. Nothing is committed. Only show what would be done."]
-  puts format % ["-p", "Create snapshots in parallel."]
-  puts format % ["-P pool", "Act only on the specified pool."]
-  puts format % ["-v", "Show what is being done."]
-  exit
 end
 
 usage if ARGV.length > 0
