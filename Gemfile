@@ -1,6 +1,6 @@
 source "https://rubygems.org"
 
-gem "getoptlong"
+gemspec
 
 group :development do
   gem "rspec", ">= 3.13"
