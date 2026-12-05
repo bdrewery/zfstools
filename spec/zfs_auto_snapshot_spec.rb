@@ -3,6 +3,8 @@
 # psql commands (see ScriptRunner). They are not a statement of intended
 # behavior where a comment below says "defect".
 describe "bin/zfs-auto-snapshot" do
+  it_behaves_like "a script that rejects bad options", "zfs-auto-snapshot", %w[hourly 24], [], arg_option: "-P"
+
   def new_snap
     "zfs-auto-snap_hourly-2025-12-04-04h00"
   end

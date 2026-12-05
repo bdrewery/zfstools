@@ -14,35 +14,41 @@ opts = GetoptLong.new(
   [ "--debug",                           "-d",           GetoptLong::NO_ARGUMENT ]
 )
 
-def usage
-  puts <<-EOF
+# Print the usage, on stderr for a non-zero status, and exit with status.
+def usage(status = 0)
+  out = status.zero? ? $stdout : $stderr
+  out.puts <<-EOF
 Usage: #{$0} [-dnv]
   EOF
   format = "    %-15s %s"
-  puts format % ["-d", "Show debug output."]
-  puts format % ["-n", "Do a dry-run. Nothing is committed. Only show what would be done."]
-  puts format % ["-p", "Create snapshots in parallel."]
-  puts format % ["-P pool", "Act only on the specified pool."]
-  puts format % ["-v", "Show what is being done."]
-  exit
+  out.puts format % ["-d", "Show debug output."]
+  out.puts format % ["-n", "Do a dry-run. Nothing is committed. Only show what would be done."]
+  out.puts format % ["-p", "Create snapshots in parallel."]
+  out.puts format % ["-P pool", "Act only on the specified pool."]
+  out.puts format % ["-v", "Show what is being done."]
+  exit status
 end
 
 $dry_run = false
 $use_threads = false
 pool = nil
-opts.each do |opt, arg|
-  case opt
-  when '--dry-run'
-    $dry_run = true
-  when '--parallel-snapshots'
-    $use_threads = true
-  when '--pool'
-    pool = arg
-  when '--verbose'
-    $verbose = true
-  when '--debug'
-    $debug = true
+begin
+  opts.each do |opt, arg|
+    case opt
+    when '--dry-run'
+      $dry_run = true
+    when '--parallel-snapshots'
+      $use_threads = true
+    when '--pool'
+      pool = arg
+    when '--verbose'
+      $verbose = true
+    when '--debug'
+      $debug = true
+    end
   end
+rescue GetoptLong::Error
+  usage(1)
 end
 
 usage if ARGV.length > 0

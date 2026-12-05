@@ -1,5 +1,7 @@
 # Characterization tests: they pin what bin/zfs-snapshot-mysql does today.
 describe "bin/zfs-snapshot-mysql" do
+  it_behaves_like "a script that rejects bad options", "zfs-snapshot-mysql", %w[tank/db], []
+
   let(:query) do
     "\n  FLUSH LOGS;\n  FLUSH TABLES WITH READ LOCK;\n" \
       "  SYSTEM zfs snapshot -r tank/db@2025-12-04T04:00:00;\n  UNLOCK TABLES;\n"

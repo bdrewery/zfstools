@@ -2,6 +2,8 @@
 # v0.3.6, it takes options only and cleans up with no positional arguments;
 # any positional argument prints usage (usage if ARGV.length > 0).
 describe "bin/zfs-cleanup-snapshots" do
+  it_behaves_like "a script that rejects bad options", "zfs-cleanup-snapshots", [], %w[x], arg_option: "-P"
+
   let(:datasets) { ["tank\tfilesystem"] }
   # Newest first, as `zfs list -S name` prints them; all unused.
   let(:snapshots) { %w[c b a].map { |n| "tank@#{n}\t0" } }
