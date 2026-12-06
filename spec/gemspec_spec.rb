@@ -14,8 +14,12 @@ describe "zfstools.gemspec" do
     expect(spec.files).to include(*tracked)
   end
 
-  it "includes only bin, lib, docs, the README and the license" do
-    stray = spec.files.reject { |f| f.start_with?("bin/", "lib/", "docs/") || %w[README.md LICENSE.txt].include?(f) }
+  it "includes the README, the changelog and the license" do
+    expect(spec.files).to include("README.md", "CHANGELOG.md", "LICENSE.txt")
+  end
+
+  it "includes only bin, lib, docs, the README, the changelog and the license" do
+    stray = spec.files.reject { |f| f.start_with?("bin/", "lib/", "docs/") || %w[README.md CHANGELOG.md LICENSE.txt].include?(f) }
     expect(stray).to eq([])
   end
 
