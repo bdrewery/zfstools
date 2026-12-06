@@ -85,7 +85,7 @@ describe "bin/zfs-auto-snapshot" do
       ]
     end
 
-    it "snapshots true, mysql and postgresql datasets and skips false, overridden and unmounted ones" do
+    it "snapshots true, mysql and postgresql datasets, postgresql as true, and skips false, overridden and unmounted ones" do
       result = run_ok("hourly", "2", fixtures: { datasets: datasets })
       expect(result.calls).to eq([
         dataset_query,
@@ -93,11 +93,23 @@ describe "bin/zfs-auto-snapshot" do
         ["zfs", "snapshot", "tank@#{new_snap}"],
         ["mysql", "-e", "\n  FLUSH LOGS;\n  FLUSH TABLES WITH READ LOCK;\n" \
                         "  SYSTEM zfs snapshot -r tank/db@#{new_snap};\n  UNLOCK TABLES;\n"],
-        # defect: PG_START_BACKUP and PG_STOP_BACKUP were renamed in PostgreSQL 15
-        ["psql", "-c", "SELECT PG_START_BACKUP('zfs-auto-snapshot');", "postgres"],
-        ["zfs", "snapshot", "-r", "tank/pg@#{new_snap}"],
-        ["psql", "-c", "SELECT PG_STOP_BACKUP();", "postgres"],
         ["zfs", "snapshot", "-r", "tank/vol@#{new_snap}"],
+        ["zfs", "snapshot", "-r", "tank/pg@#{new_snap}"],
+        snapshot_query,
+      ])
+    end
+
+    it "does not wrap a true parent of a postgresql dataset in psql" do
+      result = run_ok("hourly", "2", fixtures: { datasets: [ds("tank"), ds("tank/pg", auto: "postgresql")] })
+      expect(result.calls).to eq([dataset_query, zpool_query, ["zfs", "snapshot", "-r", "tank@#{new_snap}"], snapshot_query])
+    end
+
+    it "keeps the mysql lock for a mysql parent of a postgresql dataset" do
+      result = run_ok("hourly", "2", fixtures: { datasets: [ds("tank/db", auto: "mysql"), ds("tank/db/pg", auto: "postgresql")] })
+      expect(result.calls).to eq([
+        dataset_query,
+        ["mysql", "-e", "\n  FLUSH LOGS;\n  FLUSH TABLES WITH READ LOCK;\n" \
+                        "  SYSTEM zfs snapshot -r tank/db@#{new_snap};\n  UNLOCK TABLES;\n"],
         snapshot_query,
       ])
     end
@@ -125,7 +137,6 @@ describe "bin/zfs-auto-snapshot" do
         snapshot_query,
       ])
     end
-
 
     it "neither snapshots nor expires a dataset with an unrecognized value such as cleanup_only" do
       lines = [3, 2, 1].map { |d| snap("tank/co", d)[0] }

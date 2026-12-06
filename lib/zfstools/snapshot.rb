@@ -50,7 +50,6 @@ module Zfs
       flags=[]
       flags << "-r" if options['recursive']
       cmd = ["zfs", "snapshot", *flags, *Array(snapshot)]
-      cmds = [cmd]
       display = cmd.shelljoin
 
       if options['db']
@@ -63,18 +62,13 @@ module Zfs
             SYSTEM #{cmd.shelljoin};
             UNLOCK TABLES;
           EOF
-          cmds = [["mysql", "-e", sql_query]]
+          cmd = ["mysql", "-e", sql_query]
           display = %Q[mysql -e "#{sql_query}"]
-        when 'postgresql'
-          sql_pre_query = "SELECT PG_START_BACKUP('zfs-auto-snapshot');"
-          sql_post_query = "SELECT PG_STOP_BACKUP();"
-          cmds = [["psql", "-c", sql_pre_query, "postgres"], cmd, ["psql", "-c", sql_post_query, "postgres"]]
-          display = %Q[(psql -c "#{sql_pre_query}" postgres ; #{cmd.shelljoin} ) ; psql -c "#{sql_post_query}" postgres]
         end
       end
 
       puts display if $debug || $verbose
-      cmds.map { |c| run(c) }.last unless $dry_run
+      run(cmd) unless $dry_run
     end
 
     # Run a command given in array form.

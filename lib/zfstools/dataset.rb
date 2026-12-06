@@ -8,7 +8,7 @@ module Zfs
     def initialize(name, properties={}, options={})
       @name = name
       @properties = properties
-      if ["mysql","postgresql"].include? properties[snapshot_property]
+      if properties[snapshot_property] == "mysql"
         self.contains_db!(properties[snapshot_property])
       end
     end

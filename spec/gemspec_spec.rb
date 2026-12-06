@@ -8,14 +8,14 @@ describe "zfstools.gemspec" do
     expect(spec.executables).to eq(%w[zfs-auto-snapshot zfs-cleanup-snapshots zfs-snapshot-mysql])
   end
 
-  it "includes every tracked file of bin and lib" do
-    tracked = IO.popen(["git", "-C", root, "ls-files", "bin", "lib"], &:read).split("\n")
+  it "includes every tracked file of bin, lib and docs" do
+    tracked = IO.popen(["git", "-C", root, "ls-files", "bin", "lib", "docs"], &:read).split("\n")
     expect(tracked).not_to be_empty
     expect(spec.files).to include(*tracked)
   end
 
-  it "includes only bin, lib, the README and the license" do
-    stray = spec.files.reject { |f| f.start_with?("bin/", "lib/") || %w[README.md LICENSE.txt].include?(f) }
+  it "includes only bin, lib, docs, the README and the license" do
+    stray = spec.files.reject { |f| f.start_with?("bin/", "lib/", "docs/") || %w[README.md LICENSE.txt].include?(f) }
     expect(stray).to eq([])
   end
 
