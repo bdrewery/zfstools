@@ -26,6 +26,11 @@ describe "bin/zfs-snapshot-mysql" do
     expect(result.calls).to eq([["mysql", "-e", query]])
   end
 
+  it "escapes the snapshot name once for the shell mysql's SYSTEM runs" do
+    result = run_ok("tank/my db")
+    expect(result.calls).to eq([["mysql", "-e", query.sub("tank/db", 'tank/my\ db')]])
+  end
+
   it "with -n does not call mysql" do
     result = run_ok("-n", "tank/db")
     expect(result.calls).to eq([])

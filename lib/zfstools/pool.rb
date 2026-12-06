@@ -1,3 +1,5 @@
+require 'shellwords'
+
 module Zfs
   class Pool
     attr_reader :name
@@ -25,12 +27,11 @@ module Zfs
       cmd_properties << "all" if cmd_properties.empty?
       # -H,-p and -o are Illumos improvements. Failure means it won't support
       # new features.
-      cmd="zpool get -H -p -o name,property,value #{cmd_properties.join(",")}"
-      cmd += " #{name}" if name
-      cmd += " 2>/dev/null"
-      puts cmd if $debug
+      cmd = ["zpool", "get", "-H", "-p", "-o", "name,property,value", cmd_properties.join(",")]
+      cmd << name if name
+      puts "#{cmd.shelljoin} 2>/dev/null" if $debug
       pool_properties = Hash.new{|pool, properties| pool[properties] = {}}
-      IO.popen cmd do |io|
+      IO.popen(cmd, err: File::NULL) do |io|
         io.readlines.each do |line|
           values = line.chomp.split("\t")
           name = values.shift

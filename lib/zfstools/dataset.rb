@@ -1,3 +1,5 @@
+require 'shellwords'
+
 module Zfs
   class Dataset
     attr_reader :name
@@ -23,9 +25,9 @@ module Zfs
     def self.list(pool=nil, properties=[])
       datasets = []
       cmd_properties = ["name", "type"] + properties
-      cmd="zfs list -H -t filesystem,volume -o #{cmd_properties.join(",")} -s name"
-      cmd += " -r #{pool}" if pool
-      puts cmd if $debug
+      cmd = ["zfs", "list", "-H", "-t", "filesystem,volume", "-o", cmd_properties.join(","), "-s", "name"]
+      cmd += ["-r", pool] if pool
+      puts cmd.shelljoin if $debug
       IO.popen cmd do |io|
         io.readlines.each do |line|
           values = line.chomp.split("\t")
