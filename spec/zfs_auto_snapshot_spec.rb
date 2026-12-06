@@ -65,6 +65,11 @@ describe "bin/zfs-auto-snapshot" do
       result = run_ok("-P", "tank", "hourly", "2")
       expect(result.calls).to eq([dataset_query + %w[-r tank], snapshot_query + %w[tank]])
     end
+
+    it "passes the -P value to zfs as one argument" do
+      result = run_ok("-P", "tank/my data", "hourly", "2")
+      expect(result.calls).to eq([dataset_query + ["-r", "tank/my data"], snapshot_query + ["tank/my data"]])
+    end
   end
 
   describe "dataset selection" do
