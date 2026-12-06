@@ -38,6 +38,16 @@ def snapshot_name(interval)
   snapshot_prefix_interval(interval) + date
 end
 
+# Whether child is a descendant of parent: its name is parent's name
+# followed by "/", so tank/ab is not a child of tank/a.
+#
+# @param child [Zfs::Dataset]
+# @param parent [Zfs::Dataset]
+# @return [Boolean]
+def child_dataset?(child, parent)
+  child.name.start_with?("#{parent.name}/")
+end
+
 ### Find which datasets can be recursively snapshotted
 ### single snapshot restrictions apply to datasets that have a child in the excluded list
 def find_recursive_datasets(datasets)
@@ -50,7 +60,7 @@ def find_recursive_datasets(datasets)
   datasets['included'].each do |dataset|
     excluded_child = false
     # Find all children_datasets
-    children_datasets = all_datasets.select { |child_dataset| child_dataset.name.start_with? dataset.name }
+    children_datasets = all_datasets.select { |child_dataset| child_dataset?(child_dataset, dataset) }
     children_datasets.each do |child_dataset|
       if datasets['excluded'].include?(child_dataset)
         excluded_child = true
@@ -86,7 +96,7 @@ def find_recursive_datasets(datasets)
   cleaned_recursive.each do |parent|
     all_datasets.each do |dataset|
       # Is this dataset a child of the parent?
-      next if !dataset.name.include?(parent.name)
+      next if !child_dataset?(dataset, parent)
       # If this dataset has a DB, set the parent to contain it as well.
       if dataset.db
         parent.contains_db!(dataset.db)

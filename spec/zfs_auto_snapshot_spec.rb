@@ -107,15 +107,25 @@ describe "bin/zfs-auto-snapshot" do
       expect(result.calls).to eq([dataset_query, snapshot_query])
     end
 
-    it "snapshots a dataset non-recursively when a dataset sharing its name prefix is excluded" do
-      # defect: tank/ab is not a child of tank/a, but find_recursive_datasets
-      # matches children with start_with?
+    it "snapshots a dataset recursively when only a dataset sharing its name prefix is excluded" do
       result = run_ok("hourly", "2", fixtures: { datasets: [ds("tank"), ds("tank/a"), ds("tank/ab", auto: "false")] })
       expect(commands(result, "zfs", "snapshot")).to eq([
         ["zfs", "snapshot", "tank@#{new_snap}"],
-        ["zfs", "snapshot", "tank/a@#{new_snap}"],
+        ["zfs", "snapshot", "-r", "tank/a@#{new_snap}"],
       ])
     end
+
+    it "does not snapshot a dataset through mysql when only a dataset sharing its name prefix is mysql" do
+      result = run_ok("hourly", "2", fixtures: { datasets: [ds("tank/a"), ds("tank/ab", auto: "mysql")] })
+      expect(result.calls.drop(1)).to eq([
+        ["mysql", "-e", "\n  FLUSH LOGS;\n  FLUSH TABLES WITH READ LOCK;\n" \
+                        "  SYSTEM zfs snapshot -r tank/ab@#{new_snap};\n  UNLOCK TABLES;\n"],
+        zpool_query,
+        ["zfs", "snapshot", "-r", "tank/a@#{new_snap}"],
+        snapshot_query,
+      ])
+    end
+
 
     it "neither snapshots nor expires a dataset with an unrecognized value such as cleanup_only" do
       lines = [3, 2, 1].map { |d| snap("tank/co", d)[0] }
