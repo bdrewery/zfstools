@@ -51,11 +51,9 @@ Setting a MySQL dataset's property to `mysql` will hook it into the `zfs-snapsho
 
 ##### PostgreSQL Support
 
-Setting a PostgreSQL dataset's property to `postgresql` will cause zfs-auto-snapshot to put postgresql in online backup mode for the snapshot.
+Setting a PostgreSQL dataset's property to `postgresql` snapshots it like `true`, with no database commands. With the setup in [docs/postgresql.md](docs/postgresql.md), restoring a snapshot is like restarting after a crash: PostgreSQL recovers on its own. That doc says what this protects, the setup it needs, and how to restore.
 
     zfs set com.sun:auto-snapshot=postgresql DATASET
-
-The user executing `zfs-auto-snapshot` will require passwordless login to the `postgres` database and will require either REPLICATION or SUPERUSER privileges. The easiest approach is to set up a trust or ident record in your pg_hba.conf. The `zfs-auto-snapshot` script will execute pg_start_backup() prior to saving the snapshot and execute pg_stop_backup() afterwards. 
 
 ##### Overrides
 

@@ -8,7 +8,7 @@ Gem::Specification.new do |s|
   s.summary = "Various scripts for administrating ZFS."
   s.description = "ZFS admin scripts, such as automatic snapshots, mysql snapshotting, scrubbing, etc."
 
-  s.files = Dir["bin/*", "lib/**/*.rb", "README.md", "LICENSE.txt"]
+  s.files = Dir["bin/*", "lib/**/*.rb", "docs/*.md", "README.md", "LICENSE.txt"]
   s.bindir = "bin"
   s.executables = ["zfs-auto-snapshot", "zfs-cleanup-snapshots", "zfs-snapshot-mysql"]
   s.require_paths = ["lib"]
